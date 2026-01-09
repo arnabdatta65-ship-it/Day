@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdown to May 1st</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --success-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --dark-bg: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            --glass: rgba(255, 255, 255, 0.1);
+            --border-radius: 20px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            background-image: 
+                radial-gradient(at 47% 33%, rgba(102, 126, 234, 0.15) 0, transparent 59%), 
+                radial-gradient(at 82% 65%, rgba(118, 75, 162, 0.15) 0, transparent 55%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-light);
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 40px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .main-card {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px 40px;
+        }
+        
+        .header {
+            margin-bottom: 40px;
+        }
+        
+        .title {
+            font-size: 3.2rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            line-height: 1.1;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+        
+        .current-date {
+            display: inline-block;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .current-date i {
+            margin-right: 10px;
+            color: #f5576c;
+        }
+        
+        /* Countdown styles */
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .countdown-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .countdown-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .countdown-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .countdown-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .countdown-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 10px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .countdown-label {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        /* Progress bar */
+        .progress-section {
+            margin-top: 30px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .progress-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .progress-percentage {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .progress-container {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-gradient);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+        
+        .progress-dates {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        
+        /* Weeks & Months card */
+        .weeks-months-card .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .card-header i {
+            font-size: 2rem;
+            margin-right: 15px;
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        .metric-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px 20px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        
+        .metric-label {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+        
+        .weeks-left .metric-value {
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .months-left .metric-value {
+            background: var(--success-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* Message card */
+        .message-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .message-content {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        
+        .highlight {
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+        
+        .icon-large {
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 20px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* Footer */
+        .footer {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .footer a {
+            color: #764ba2;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Animation for countdown */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card main-card">
+            <div class="header">
+                <h1 class="title">Countdown to May 1st</h1>
+                <p class="subtitle">Track exactly how much time remains until the first day of May with this real-time countdown</p>
+                <div class="current-date">
+                    <i class="fas fa-calendar-day"></i>
+                    <span id="today-date">Loading...</span>
+                </div>
+            </div>
+            
+            <div class="countdown-grid">
+                <div class="countdown-item">
+                    <div class="countdown-value" id="days">0</div>
+                    <div class="countdown-label">Days</div>
+                </div>
+                
+                <div class="countdown-item">
+                    <div class="countdown-value" id="hours">00</div>
+                    <div class="countdown-label">Hours</div>
+                </div>
+                
+                <div class="countdown-item">
+                    <div class="countdown-value" id="minutes">00</div>
+                    <div class="countdown-label">Minutes</div>
+                </div>
+                
+                <div class="countdown-item">
+                    <div class="countdown-value" id="seconds">00</div>
+                    <div class="countdown-label">Seconds</div>
+                </div>
+            </div>
+            
+            <div class="progress-section">
+                <div class="progress-header">
+                    <div class="progress-title">Progress from January 1st to May 1st</div>
+                    <div class="progress-percentage" id="progress-percent">0%</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="progress-dates">
+                    <span>Jan 1</span>
+                    <span>May 1</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card weeks-months-card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i>
+                <h2 class="card-title">Time Breakdown</h2>
+            </div>
+            
+            <div class="metric-grid">
+                <div class="metric-item weeks-left">
+                    <div class="metric-value" id="weeks-left">0</div>
+                    <div class="metric-label">Weeks Left</div>
+                </div>
+                
+                <div class="metric-item months-left">
+                    <div class="metric-value" id="months-left">0</div>
+                    <div class="metric-label">Months Left</div>
+                </div>
+            </div>
+            
+            <div class="progress-section" style="margin-top: 30px;">
+                <div class="progress-header">
+                    <div class="progress-title">Year Progress (Jan 1 - Dec 31)</div>
+                    <div class="progress-percentage" id="year-progress">0%</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="year-progress-bar"></div>
+                </div>
+                <div class="progress-dates">
+                    <span>Jan 1</span>
+                    <span>Dec 31</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card message-card">
+            <div class="icon-large">
+                <i class="fas fa-bullhorn"></i>
+            </div>
+            <div class="message-content" id="message">
+                Calculating time until May 1st...
+            </div>
+            <div class="current-date" style="align-self: center;">
+                <i class="fas fa-clock"></i>
+                <span id="target-date">May 1, 2024</span>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Countdown updates in real-time | Made with HTML, CSS & JavaScript | 
+            <a href="javascript:void(0)" onclick="refreshCountdown()">Refresh Now</a></p>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const todayDateEl = document.getElementById('today-date');
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        const weeksLeftEl = document.getElementById('weeks-left');
+        const monthsLeftEl = document.getElementById('months-left');
+        const progressBarEl = document.getElementById('progress-bar');
+        const progressPercentEl = document.getElementById('progress-percent');
+        const yearProgressBarEl = document.getElementById('year-progress-bar');
+        const yearProgressEl = document.getElementById('year-progress');
+        const messageEl = document.getElementById('message');
+        const targetDateEl = document.getElementById('target-date');
+        
+        // Format date to display nicely
+        function formatDate(date) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+        
+        // Format date short version
+        function formatDateShort(date) {
+            const options = { month: 'short', day: 'numeric', year: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+        
+        // Calculate days between two dates
+        function daysBetween(date1, date2) {
+            const oneDay = 24 * 60 * 60 * 1000;
+            const diffDays = Math.round(Math.abs((date1 - date2) / oneDay));
+            return diffDays;
+        }
+        
+        // Calculate time until May 1st
+        function calculateTimeUntilMay1st() {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            
+            // Set target to May 1st of current year
+            let targetDate = new Date(currentYear, 4, 1);
+            
+            // If May 1st has already passed this year, target next year
+            if (now > targetDate) {
+                targetDate = new Date(currentYear + 1, 4, 1);
+            }
+            
+            // Calculate the difference in milliseconds
+            const diff = targetDate - now;
+            
+            // Calculate days, hours, minutes, seconds
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            // Calculate weeks and months left
+            const weeksLeft = Math.floor(days / 7);
+            const monthsLeft = Math.floor(days / 30);
+            
+            // Update the display
+            todayDateEl.textContent = formatDate(now);
+            targetDateEl.textContent = formatDateShort(targetDate);
+            daysEl.textContent = days;
+            hoursEl.textContent = hours.toString().padStart(2, '0');
+            minutesEl.textContent = minutes.toString().padStart(2, '0');
+            secondsEl.textContent = seconds.toString().padStart(2, '0');
+            weeksLeftEl.textContent = weeksLeft;
+            monthsLeftEl.textContent = monthsLeft;
+            
+            // Calculate progress from January 1st to May 1st
+            const januaryFirst = new Date(currentYear, 0, 1);
+            const daysFromJanToMay = daysBetween(januaryFirst, targetDate);
+            const daysPassedSinceJan = daysBetween(januaryFirst, now);
+            const progressPercent = Math.min(100, (daysPassedSinceJan / daysFromJanToMay) * 100).toFixed(1);
+            
+            // Update progress bar
+            progressBarEl.style.width = `${progressPercent}%`;
+            progressPercentEl.textContent = `${progressPercent}%`;
+            
+            // Calculate year progress (Jan 1 to Dec 31)
+            const decemberThirtyFirst = new Date(currentYear, 11, 31);
+            const daysInYear = daysBetween(januaryFirst, decemberThirtyFirst);
+            const daysPassedInYear = daysBetween(januaryFirst, now);
+            const yearProgressPercent = Math.min(100, (daysPassedInYear / daysInYear) * 100).toFixed(1);
+            
+            // Update year progress bar
+            yearProgressBarEl.style.width = `${yearProgressPercent}%`;
+            yearProgressEl.textContent = `${yearProgressPercent}%`;
+            
+            // Update message based on time remaining
+            updateMessage(days, weeksLeft, monthsLeft, targetDate);
+            
+            // Add pulse animation to seconds if less than 10
+            if (seconds < 10) {
+                secondsEl.classList.add('pulse');
+            } else {
+                secondsEl.classList.remove('pulse');
+            }
+        }
+        
+        // Update the message based on time remaining
+        function updateMessage(days, weeks, months, targetDate) {
+            let message = "";
+            const targetYear = targetDate.getFullYear();
+            
+            if (days > 60) {
+                message = `There are <span class="highlight">${months} months</span> and <span class="highlight">${weeks} weeks</span> until May 1st, ${targetYear}.`;
+            } else if (days > 30) {
+                message = `Only <span class="highlight">${months} month${months !== 1 ? 's' : ''}</span> until May 1st, ${targetYear}!`;
+            } else if (days > 14) {
+                message = `Just <span class="highlight">${weeks} weeks</span> until May 1st, ${targetYear}!`;
+            } else if (days > 7) {
+                message = `Less than <span class="highlight">2 weeks</span> until May 1st, ${targetYear}!`;
+            } else if (days > 1) {
+                message = `Only <span class="highlight">${days} days</span> until May 1st, ${targetYear}! Get ready!`;
+            } else if (days === 1) {
+                message = `Tomorrow is May 1st, ${targetYear}! The countdown is almost over!`;
+            } else if (days === 0) {
+                message = `Today is <span class="highlight">May 1st, ${targetYear}</span>! 🎉 Time to celebrate!`;
+            } else {
+                message = `Happy May 1st, ${targetYear}! 🎉 The countdown has ended!`;
+            }
+            
+            messageEl.innerHTML = message;
+        }
+        
+        // Refresh countdown manually
+        function refreshCountdown() {
+            calculateTimeUntilMay1st();
+            
+            // Show a quick confirmation
+            const refreshBtn = document.querySelector('.footer a');
+            const originalText = refreshBtn.textContent;
+            refreshBtn.textContent = "Refreshed!";
+            
+            setTimeout(() => {
+                refreshBtn.textContent = originalText;
+            }, 1500);
+        }
+        
+        // Initialize the countdown
+        calculateTimeUntilMay1st();
+        
+        // Update every second
+        setInterval(calculateTimeUntilMay1st, 1000);
+        
+        // Add some visual effects on load
+        window.addEventListener('load', () => {
+            document.querySelector('.container').style.opacity = '0';
+            document.querySelector('.container').style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                document.querySelector('.container').style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                document.querySelector('.container').style.opacity = '1';
+                document.querySelector('.container').style.transform = 'translateY(0)';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
